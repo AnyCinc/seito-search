@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>逕溷ｾ呈ュ蝣ｱ讀懃ｴ｢</title>
+<title>生徒情報検索</title>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 <style>
 :root{
@@ -25,7 +25,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Segoe UI','Hiragino Sans','Meiryo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
 
-/* 笏笏 HEADER 笏笏 */
+/* ── HEADER ── */
 .header{background:var(--primary);padding:14px 20px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .h-logo{font-size:1.05rem;font-weight:700;color:#fff;white-space:nowrap}
 .h-logo span{color:#93c5fd}
@@ -36,10 +36,10 @@ body{font-family:'Segoe UI','Hiragino Sans','Meiryo',sans-serif;background:var(-
 .h-btn.dl:hover{background:#eff6ff}
 #fileInput{display:none}
 
-/* 笏笏 WRAP 笏笏 */
+/* ── WRAP ── */
 .wrap{max-width:1100px;margin:0 auto;padding:20px 16px}
 
-/* 笏笏 UPLOAD CARD 笏笏 */
+/* ── UPLOAD CARD ── */
 #uploadCard{
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   background:var(--card);border-radius:20px;border:2px dashed var(--border);
@@ -55,17 +55,17 @@ body{font-family:'Segoe UI','Hiragino Sans','Meiryo',sans-serif;background:var(-
 .uc-note{font-size:.75rem;color:var(--sub)}
 .lib-err{background:#fee2e2;border:1.5px solid #fca5a5;border-radius:10px;padding:10px 16px;font-size:.81rem;color:#991b1b;line-height:1.6;max-width:480px;display:none}
 
-/* 笏笏 MAIN APP 笏笏 */
+/* ── MAIN APP ── */
 #app{display:none}
 
-/* 笏笏 INFO BAR 笏笏 */
+/* ── INFO BAR ── */
 .info-bar{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
 .info-chip{background:var(--card);border:1.5px solid var(--border);border-radius:8px;padding:5px 13px;font-size:.8rem;color:var(--sub);display:flex;align-items:center;gap:5px}
 .info-chip b{color:var(--text)}
 .chip-colored{background:var(--yellow-bg);border-color:#fcd34d;color:var(--yellow)}
 .chip-clean{background:var(--green-bg);border-color:#86efac;color:var(--green)}
 
-/* 笏笏 SEARCH BOX 笏笏 */
+/* ── SEARCH BOX ── */
 .search-card{background:var(--card);border-radius:var(--radius);border:1.5px solid var(--border);box-shadow:var(--shadow);padding:18px 20px;margin-bottom:14px}
 .search-title{font-size:.78rem;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px}
 .search-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
@@ -83,7 +83,7 @@ body{font-family:'Segoe UI','Hiragino Sans','Meiryo',sans-serif;background:var(-
 .clr-btn{background:#f1f5f9;color:var(--sub);border:1.5px solid var(--border);border-radius:8px;padding:8px 14px;font-size:.83rem;cursor:pointer;font-family:inherit;white-space:nowrap;align-self:flex-end}
 .clr-btn:hover{background:var(--red-bg);border-color:#fca5a5;color:var(--red)}
 
-/* 笏笏 RESULT BAR 笏笏 */
+/* ── RESULT BAR ── */
 .result-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px}
 .result-count{font-size:.9rem;font-weight:600;color:var(--text)}
 .result-count span{color:var(--primary);font-size:1.2rem}
@@ -91,7 +91,7 @@ body{font-family:'Segoe UI','Hiragino Sans','Meiryo',sans-serif;background:var(-
 .sort-label{font-size:.77rem;color:var(--sub)}
 .sort-sel{border:1.5px solid var(--border);border-radius:7px;padding:5px 10px;font-size:.8rem;font-family:inherit;color:var(--text);background:#fff;outline:none;cursor:pointer}
 
-/* 笏笏 TABLE 笏笏 */
+/* ── TABLE ── */
 .tbl-wrap{background:var(--card);border-radius:var(--radius);border:1.5px solid var(--border);box-shadow:var(--shadow);overflow:auto;margin-bottom:20px}
 table{width:100%;border-collapse:collapse;font-size:.84rem}
 thead th{
@@ -102,14 +102,14 @@ thead th{
   cursor:pointer;user-select:none;position:sticky;top:0;z-index:1;
 }
 thead th:hover{color:var(--primary)}
-thead th.asc::after{content:" 竊・;color:var(--primary)}
-thead th.desc::after{content:" 竊・;color:var(--primary)}
+thead th.asc::after{content:" ↑";color:var(--primary)}
+thead th.desc::after{content:" ↓";color:var(--primary)}
 tbody tr{border-bottom:1px solid var(--border);transition:background .1s;cursor:pointer}
 tbody tr:last-child{border-bottom:none}
 tbody tr:hover{background:#eff6ff}
 td{padding:10px 14px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* 笏笏 MODAL 笏笏 */
+/* ── MODAL ── */
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9000;display:none;align-items:center;justify-content:center;padding:16px}
 .modal-overlay.open{display:flex}
 .modal-box{background:#fff;border-radius:18px;width:100%;max-width:560px;max-height:85vh;overflow:auto;box-shadow:0 24px 64px rgba(0,0,0,.3);display:flex;flex-direction:column}
@@ -126,7 +126,7 @@ td{padding:10px 14px;max-width:220px;overflow:hidden;text-overflow:ellipsis;whit
 .modal-val a:hover{text-decoration:underline}
 td.hl mark{background:#fef08a;border-radius:3px;padding:0 2px;font-style:normal;color:inherit}
 
-/* 笏笏 BADGES 笏笏 */
+/* ── BADGES ── */
 .bdg{display:inline-block;font-size:.71rem;font-weight:600;padding:2px 8px;border-radius:20px;white-space:nowrap}
 .bg-g{background:var(--green-bg);color:var(--green)}
 .bg-r{background:var(--red-bg);color:var(--red)}
@@ -134,16 +134,16 @@ td.hl mark{background:#fef08a;border-radius:3px;padding:0 2px;font-style:normal;
 .bg-b{background:var(--blue-bg);color:#1d4ed8}
 .bg-gr{background:#f1f5f9;color:var(--sub)}
 
-/* 笏笏 EMPTY 笏笏 */
+/* ── EMPTY ── */
 .empty{text-align:center;padding:50px 20px;color:var(--sub)}
 .empty .ei{font-size:2.2rem;margin-bottom:8px}
 .empty p{font-size:.87rem;line-height:1.8}
 
-/* 笏笏 TOAST 笏笏 */
+/* ── TOAST ── */
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;border-radius:10px;padding:10px 20px;font-size:.84rem;box-shadow:var(--shadow-lg);z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1}
 
-/* 笏笏 MOBILE 笏笏 */
+/* ── MOBILE ── */
 @media(max-width:640px){
   .search-row{flex-direction:column}
   .s-group{min-width:100%}
@@ -156,10 +156,10 @@ td.hl mark{background:#fef08a;border-radius:3px;padding:0 2px;font-style:normal;
 
 <!-- HEADER -->
 <header class="header">
-  <div class="h-logo">逕溷ｾ呈ュ蝣ｱ<span>讀懃ｴ｢繧ｷ繧ｹ繝・Β</span></div>
+  <div class="h-logo">生徒情報<span>検索システム</span></div>
   <div class="h-right">
-    <button class="h-btn dl" id="dlBtn" onclick="downloadCSV()" style="display:none">筮・CSV蜃ｺ蜉・/button>
-    <button class="h-btn" onclick="document.getElementById('fileInput').click()">唐 Excel繧定ｪｭ縺ｿ霎ｼ繧</button>
+    <button class="h-btn dl" id="dlBtn" onclick="downloadCSV()" style="display:none">⬇ CSV出力</button>
+    <button class="h-btn" onclick="document.getElementById('fileInput').click()">📂 Excelを読み込む</button>
     <input type="file" id="fileInput" accept=".xlsx,.xls"/>
   </div>
 </header>
@@ -168,17 +168,20 @@ td.hl mark{background:#fef08a;border-radius:3px;padding:0 2px;font-style:normal;
 
   <!-- UPLOAD CARD -->
   <div id="uploadCard" onclick="document.getElementById('fileInput').click()">
-    <div class="uc-icon">投</div>
-    <div class="uc-title">Excel繝輔ぃ繧､繝ｫ繧定ｪｭ縺ｿ霎ｼ繧</div>
+    <div class="uc-icon">📊</div>
+    <div class="uc-title">Excelファイルを読み込む</div>
     <div class="uc-sub">
-      縲瑚レ譎ｯ濶ｲ縺ｪ縺励阪・陦後□縺代ｒ閾ｪ蜍墓歓蜃ｺ縺励※<br>
-      蝗ｽ邀阪・諤ｧ蛻･繝ｻ菴乗園縺ｧ鬮倬滓､懃ｴ｢縺ｧ縺阪∪縺・    </div>
+      「背景色なし」の行だけを自動抽出して<br>
+      国籍・性別・住所で高速検索できます
+    </div>
     <div class="lib-err" id="libErr">
-      笞・・<strong>xlsx.full.min.js 縺瑚ｦ九▽縺九ｊ縺ｾ縺帙ｓ縲・/strong><br>
-      縺薙・HTML縺ｨ蜷後§繝輔か繝ｫ繝縺ｫ <code>xlsx.full.min.js</code> 繧堤ｽｮ縺・※縺上□縺輔＞縲・    </div>
+      ⚠️ <strong>xlsx.full.min.js が見つかりません。</strong><br>
+      このHTMLと同じフォルダに <code>xlsx.full.min.js</code> を置いてください。
+    </div>
     <button class="uc-btn" onclick="event.stopPropagation();document.getElementById('fileInput').click()">
-      唐 繝輔ぃ繧､繝ｫ繧帝∈謚・    </button>
-    <div class="uc-note">蟇ｾ蠢懷ｽ｢蠑擾ｼ・xlsx縲窶ｻ繝・・繧ｿ縺ｯ繝悶Λ繧ｦ繧ｶ蜀・・縺ｿ縺ｧ蜃ｦ逅・＆繧後∪縺・/div>
+      📂 ファイルを選択
+    </button>
+    <div class="uc-note">対応形式：.xlsx　※データはブラウザ内のみで処理されます</div>
   </div>
 
   <!-- MAIN APP -->
@@ -186,53 +189,53 @@ td.hl mark{background:#fef08a;border-radius:3px;padding:0 2px;font-style:normal;
 
     <!-- INFO BAR -->
     <div class="info-bar">
-      <div class="info-chip"><span>塘</span> 邱剰｡梧焚 <b id="totalRows">0</b> 莉ｶ</div>
-      <div class="info-chip chip-colored"><span>耳</span> 濶ｲ莉倥″髯､螟・<b id="coloredRows">0</b> 莉ｶ</div>
-      <div class="info-chip chip-clean"><span>笨・/span> 蟇ｾ雎｡繝・・繧ｿ <b id="cleanRows">0</b> 莉ｶ</div>
-      <div class="info-chip" style="margin-left:auto;cursor:pointer" onclick="document.getElementById('fileInput').click()">売 繝輔ぃ繧､繝ｫ螟画峩</div>
+      <div class="info-chip"><span>📄</span> 総行数 <b id="totalRows">0</b> 件</div>
+      <div class="info-chip chip-colored"><span>🎨</span> 色付き除外 <b id="coloredRows">0</b> 件</div>
+      <div class="info-chip chip-clean"><span>✅</span> 対象データ <b id="cleanRows">0</b> 件</div>
+      <div class="info-chip" style="margin-left:auto;cursor:pointer" onclick="document.getElementById('fileInput').click()">🔄 ファイル変更</div>
     </div>
 
     <!-- SEARCH -->
     <div class="search-card">
-      <div class="search-title">剥 邨槭ｊ霎ｼ縺ｿ讀懃ｴ｢</div>
+      <div class="search-title">🔍 絞り込み検索</div>
       <div class="search-row">
         <div class="s-group">
-          <label class="s-label">蝗ｽ邀・/label>
+          <label class="s-label">国籍</label>
           <select class="s-select" id="sNation" onchange="filter()">
-            <option value="">縺吶∋縺ｦ</option>
+            <option value="">すべて</option>
           </select>
         </div>
         <div class="s-group">
-          <label class="s-label">諤ｧ蛻･</label>
+          <label class="s-label">性別</label>
           <select class="s-select" id="sGender" onchange="filter()">
-            <option value="">縺吶∋縺ｦ</option>
-            <option value="逕ｷ">逕ｷ</option>
-            <option value="螂ｳ">螂ｳ</option>
+            <option value="">すべて</option>
+            <option value="男">男</option>
+            <option value="女">女</option>
           </select>
         </div>
         <div class="s-group">
-          <label class="s-label">菴乗園・磯Κ蛻・ｸ閾ｴ・・/label>
-          <input class="s-input" id="sAddr" type="text" placeholder="萓具ｼ壽擲莠ｬ縲∝､ｧ髦ｪ..." oninput="filter()"/>
+          <label class="s-label">住所（部分一致）</label>
+          <input class="s-input" id="sAddr" type="text" placeholder="例：東京、大阪..." oninput="filter()"/>
         </div>
         <div class="s-group">
-          <label class="s-label">蜷榊燕・磯Κ蛻・ｸ閾ｴ・・/label>
-          <input class="s-input" id="sName" type="text" placeholder="蜷榊燕繝ｻ繝輔Μ繧ｬ繝・.." oninput="filter()"/>
+          <label class="s-label">名前（部分一致）</label>
+          <input class="s-input" id="sName" type="text" placeholder="名前・フリガナ..." oninput="filter()"/>
         </div>
-        <button class="clr-btn" onclick="clearSearch()">笨・繝ｪ繧ｻ繝・ヨ</button>
+        <button class="clr-btn" onclick="clearSearch()">✕ リセット</button>
       </div>
     </div>
 
     <!-- RESULT BAR -->
     <div class="result-bar">
-      <div class="result-count">隧ｲ蠖難ｼ・span id="hitCount">0</span> 莉ｶ</div>
+      <div class="result-count">該当：<span id="hitCount">0</span> 件</div>
       <div class="sort-row">
-        <span class="sort-label">荳ｦ縺ｳ譖ｿ縺茨ｼ・/span>
+        <span class="sort-label">並び替え：</span>
         <select class="sort-sel" id="sortSel" onchange="applySort()">
-          <option value="">繝・ヵ繧ｩ繝ｫ繝・/option>
-          <option value="nation">蝗ｽ邀・/option>
-          <option value="gender">諤ｧ蛻･</option>
-          <option value="addr">菴乗園</option>
-          <option value="name">蜷榊燕</option>
+          <option value="">デフォルト</option>
+          <option value="nation">国籍</option>
+          <option value="gender">性別</option>
+          <option value="addr">住所</option>
+          <option value="name">名前</option>
         </select>
       </div>
     </div>
@@ -249,8 +252,8 @@ td.hl mark{background:#fef08a;border-radius:3px;padding:0 2px;font-style:normal;
 <div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
   <div class="modal-box">
     <div class="modal-head">
-      <h2 id="modalTitle">逕溷ｾ定ｩｳ邏ｰ</h2>
-      <button class="modal-close" onclick="closeModal()">笨・/button>
+      <h2 id="modalTitle">生徒詳細</h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
     </div>
     <div class="modal-body" id="modalBody"></div>
   </div>
@@ -269,9 +272,12 @@ window.addEventListener('load', () => {
 // ============================================================
 // STATE
 // ============================================================
-let allData     = [];   // 蜈ｨ陦鯉ｼ郁牡縺ｪ縺励・縺ｿ・・let filtered    = [];   // 繝輔ぅ繝ｫ繧ｿ蠕・let sortCol     = null;
+let allData     = [];   // 全行（色なしのみ）
+let filtered    = [];   // フィルタ後
+let sortCol     = null;
 let sortDir     = 'asc';
-let currentRows = [];   // 迴ｾ蝨ｨ繝・・繝悶Ν縺ｫ陦ｨ遉ｺ荳ｭ縺ｮ陦鯉ｼ医Δ繝ｼ繝繝ｫ逕ｨ・・let allHeaders  = [];   // Excel縺ｮ蜈ｨ繝倥ャ繝繝ｼ
+let currentRows = [];   // 現在テーブルに表示中の行（モーダル用）
+let allHeaders  = [];   // Excelの全ヘッダー
 
 // Column auto-detection mappings
 let COL = { name: null, nation: null, gender: null, addr: null, status: null, id: null };
@@ -281,12 +287,12 @@ let COL = { name: null, nation: null, gender: null, addr: null, status: null, id
 // ============================================================
 function detectCols(headers) {
   const map = {
-    name:   [/繝輔Μ繧ｬ繝・, /豌丞錐/, /蜷榊燕/, /縺ｵ繧翫′縺ｪ/],
-    nation: [/蝗ｽ邀・],
-    gender: [/諤ｧ蛻･/],
-    addr:   [/菴乗園/, /驛ｽ驕灘ｺ懃恁/],
-    status: [/繧ｹ繝・・繧ｿ繧ｹ/, /騾ｲ謐・],
-    id:     [/逋ｻ骭ｲ逡ｪ蜿ｷ/, /逡ｪ蜿ｷ/, /No/i],
+    name:   [/フリガナ/, /氏名/, /名前/, /ふりがな/],
+    nation: [/国籍/],
+    gender: [/性別/],
+    addr:   [/住所/, /都道府県/],
+    status: [/ステータス/, /進捗/],
+    id:     [/登録番号/, /番号/, /No/i],
   };
   headers.forEach(h => {
     Object.keys(map).forEach(key => {
@@ -312,7 +318,7 @@ function cellIsColored(cell) {
     if (rgb === 'FFFFFF' || rgb === '000000') return false; // white or black = treat as no-color
     return true;
   }
-  // Theme color (0=white bg, 1=dark bg in default theme 窶・skip, treat others as colored)
+  // Theme color (0=white bg, 1=dark bg in default theme – skip, treat others as colored)
   if (fg.theme !== undefined) {
     if (fg.theme === 0) return false; // Background1 = white
     return true;
@@ -336,7 +342,7 @@ document.getElementById('fileInput').addEventListener('change', e => {
   const f = e.target.files[0];
   if (!f) return;
   if (typeof XLSX === 'undefined') {
-    toast('笶・xlsx.full.min.js 繧貞酔繝輔か繝ｫ繝縺ｫ鄂ｮ縺・※縺上□縺輔＞');
+    toast('❌ xlsx.full.min.js を同フォルダに置いてください');
     return;
   }
   const reader = new FileReader();
@@ -344,20 +350,23 @@ document.getElementById('fileInput').addEventListener('change', e => {
     try {
       const book = XLSX.read(ev.target.result, {
         type: 'binary',
-        cellStyles: true,   // 竊・濶ｲ諠・ｱ繧定ｪｭ繧
+        cellStyles: true,   // ← 色情報を読む
         cellDates: true,
         raw: false
       });
 
-      // 譛蛻昴・譛牙柑繧ｷ繝ｼ繝医ｒ菴ｿ縺・ｼ育函蠕呈ュ蝣ｱ繧貞━蜈茨ｼ・      let sheetName = book.SheetNames[0];
-      if (book.SheetNames.includes('逕溷ｾ呈ュ蝣ｱ')) sheetName = '逕溷ｾ呈ュ蝣ｱ';
+      // 最初の有効シートを使う（生徒情報を優先）
+      let sheetName = book.SheetNames[0];
+      if (book.SheetNames.includes('生徒情報')) sheetName = '生徒情報';
       const ws = book.Sheets[sheetName];
 
-      // Range蜿門ｾ・      const range = XLSX.utils.decode_range(ws['!ref'] || 'A1');
+      // Range取得
+      const range = XLSX.utils.decode_range(ws['!ref'] || 'A1');
       const maxRow = range.e.r;
       const maxCol = range.e.c;
 
-      // 繝倥ャ繝繝ｼ陦鯉ｼ・ow 0・・      const headers = [];
+      // ヘッダー行（row 0）
+      const headers = [];
       for (let c = 0; c <= maxCol; c++) {
         const cell = ws[XLSX.utils.encode_cell({ r: 0, c })];
         headers.push(cell ? String(cell.v || '') : '');
@@ -365,16 +374,17 @@ document.getElementById('fileInput').addEventListener('change', e => {
       allHeaders = headers.filter(Boolean);
       detectCols(headers);
 
-      // 繝・・繧ｿ陦後ｒ隱ｭ繧
+      // データ行を読む
       let totalCount   = 0;
       let coloredCount = 0;
       const clean = [];
 
       for (let r = 1; r <= maxRow; r++) {
-        // 遨ｺ陦後せ繧ｭ繝・・
+        // 空行スキップ
         const firstCell = ws[XLSX.utils.encode_cell({ r, c: 0 })];
         if (!firstCell || firstCell.v === '' || firstCell.v === undefined) {
-          // 螳悟・遨ｺ陦後・繧ｹ繧ｭ繝・・・医き繧ｦ繝ｳ繝医＠縺ｪ縺・ｼ・          let hasAny = false;
+          // 完全空行はスキップ（カウントしない）
+          let hasAny = false;
           for (let c = 0; c <= Math.min(maxCol, 10); c++) {
             const cc = ws[XLSX.utils.encode_cell({ r, c })];
             if (cc && cc.v !== '' && cc.v !== undefined) { hasAny = true; break; }
@@ -385,9 +395,10 @@ document.getElementById('fileInput').addEventListener('change', e => {
         totalCount++;
         if (rowIsColored(ws, r, maxCol)) {
           coloredCount++;
-          continue; // 濶ｲ莉倥″陦後・髯､螟・        }
+          continue; // 色付き行は除外
+        }
 
-        // row繧偵が繝悶ず繧ｧ繧ｯ繝亥喧
+        // rowをオブジェクト化
         const obj = { _rowIdx: r };
         for (let c = 0; c <= maxCol; c++) {
           const cell = ws[XLSX.utils.encode_cell({ r, c })];
@@ -398,7 +409,7 @@ document.getElementById('fileInput').addEventListener('change', e => {
 
       allData = clean;
 
-      // UI譖ｴ譁ｰ
+      // UI更新
       document.getElementById('totalRows').textContent   = totalCount;
       document.getElementById('coloredRows').textContent = coloredCount;
       document.getElementById('cleanRows').textContent   = clean.length;
@@ -410,9 +421,9 @@ document.getElementById('fileInput').addEventListener('change', e => {
       document.getElementById('app').style.display = 'block';
       document.getElementById('dlBtn').style.display = 'flex';
 
-      toast(`笨・隱ｭ縺ｿ霎ｼ縺ｿ螳御ｺ・ｼ・{clean.length}莉ｶ・郁牡縺ｪ縺暦ｼ・ 蜈ｨ${totalCount}莉ｶ`);
+      toast(`✅ 読み込み完了：${clean.length}件（色なし）/ 全${totalCount}件`);
     } catch(err) {
-      toast('笶・繧ｨ繝ｩ繝ｼ・・ + err.message);
+      toast('❌ エラー：' + err.message);
       console.error(err);
     }
   };
@@ -425,7 +436,7 @@ document.getElementById('fileInput').addEventListener('change', e => {
 // ============================================================
 function buildNationalitySelect() {
   const sel = document.getElementById('sNation');
-  sel.innerHTML = '<option value="">縺吶∋縺ｦ</option>';
+  sel.innerHTML = '<option value="">すべて</option>';
   if (!COL.nation) return;
   const nations = [...new Set(allData.map(r => r[COL.nation] || '').filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ja'));
   nations.forEach(n => {
@@ -490,29 +501,30 @@ function renderTable(rows) {
   const wrap = document.getElementById('tblWrap');
 
   if (!rows.length) {
-    wrap.innerHTML = '<div class="empty"><div class="ei">剥</div><p>隧ｲ蠖薙☆繧九ョ繝ｼ繧ｿ縺瑚ｦ九▽縺九ｊ縺ｾ縺帙ｓ縺ｧ縺励◆縲・br>譚｡莉ｶ繧貞､峨∴縺ｦ縺ｿ縺ｦ縺上□縺輔＞縲・/p></div>';
+    wrap.innerHTML = '<div class="empty"><div class="ei">🔍</div><p>該当するデータが見つかりませんでした。<br>条件を変えてみてください。</p></div>';
     return;
   }
 
   const nameQ   = document.getElementById('sName').value.trim();
   const addrQ   = document.getElementById('sAddr').value.trim();
 
-  // 陦ｨ遉ｺ蛻暦ｼ域､懷・貂医∩・九◎縺ｮ莉夜㍾隕∝・・・  const showCols = [];
+  // 表示列（検出済み＋その他重要列）
+  const showCols = [];
   [COL.id, COL.name, COL.nation, COL.gender, COL.addr, COL.status].forEach(c => {
     if (c && !showCols.includes(c)) showCols.push(c);
   });
-  // 讀懷・縺ｧ縺阪↑縺九▲縺溷ｴ蜷医・繝輔か繝ｼ繝ｫ繝舌ャ繧ｯ
+  // 検出できなかった場合はフォールバック
   if (!showCols.length) {
     Object.keys(rows[0]).filter(k => k !== '_rowIdx').slice(0,6).forEach(c => showCols.push(c));
   }
 
   const colLabel = {
-    [COL.id]:     '逋ｻ骭ｲ逡ｪ蜿ｷ',
-    [COL.name]:   '蜷榊燕',
-    [COL.nation]: '蝗ｽ邀・,
-    [COL.gender]: '諤ｧ蛻･',
-    [COL.addr]:   '菴乗園',
-    [COL.status]: '繧ｹ繝・・繧ｿ繧ｹ',
+    [COL.id]:     '登録番号',
+    [COL.name]:   '名前',
+    [COL.nation]: '国籍',
+    [COL.gender]: '性別',
+    [COL.addr]:   '住所',
+    [COL.status]: 'ステータス',
   };
 
   const thead = `<thead><tr>${showCols.map(c => {
@@ -529,19 +541,19 @@ function renderTable(rows) {
       let html = '';
 
       if (c === COL.status) {
-        html = val ? statusBadge(val) : '<span style="color:#cbd5e1">窶・/span>';
+        html = val ? statusBadge(val) : '<span style="color:#cbd5e1">—</span>';
       } else if (c === COL.gender) {
-        html = val === '逕ｷ' ? '<span class="bdg bg-b">逕ｷ</span>' :
-               val === '螂ｳ' ? '<span class="bdg bg-r" style="background:#fce7f3;color:#be185d">螂ｳ</span>' :
-               val ? esc(val) : '<span style="color:#cbd5e1">窶・/span>';
+        html = val === '男' ? '<span class="bdg bg-b">男</span>' :
+               val === '女' ? '<span class="bdg bg-r" style="background:#fce7f3;color:#be185d">女</span>' :
+               val ? esc(val) : '<span style="color:#cbd5e1">—</span>';
       } else if (isURL(val)) {
-        html = `<a href="${esc(val)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:var(--primary);font-weight:600">迫 髢九￥</a>`;
+        html = `<a href="${esc(val)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:var(--primary);font-weight:600">🔗 開く</a>`;
       } else if (c === COL.name && nameQ) {
         html = highlight(val, nameQ);
       } else if (c === COL.addr && addrQ) {
         html = highlight(val, addrQ);
       } else {
-        html = val ? esc(val) : '<span style="color:#cbd5e1">窶・/span>';
+        html = val ? esc(val) : '<span style="color:#cbd5e1">—</span>';
       }
       return `<td class="hl" title="${esc(val)}">${html}</td>`;
     }).join('');
@@ -564,10 +576,10 @@ function highlight(text, query) {
 
 function statusBadge(v) {
   const s = String(v);
-  if (/蜀・ｮ嘶蟆ｱ蜉ｴ|謗｡逕ｨ|蜷域ｼ/.test(s)) return `<span class="bdg bg-g">${esc(s)}</span>`;
-  if (/霎樣|繝舌ャ繧ｯ繝ｬ|騾莨嘶荳崎ｨｱ蜿ｯ|荳榊粋譬ｼ/.test(s)) return `<span class="bdg bg-r">${esc(s)}</span>`;
-  if (/驕ｸ閠ポ髱｢謗･|蟇ｩ譟ｻ|蠢懷供|逕ｳ隲倶ｸｭ/.test(s)) return `<span class="bdg bg-y">${esc(s)}</span>`;
-  if (/蝨ｨ邀鋼遐比ｿｮ|繝ｬ繝・せ繝ｳ/.test(s)) return `<span class="bdg bg-b">${esc(s)}</span>`;
+  if (/内定|就労|採用|合格/.test(s)) return `<span class="bdg bg-g">${esc(s)}</span>`;
+  if (/辞退|バックレ|退会|不許可|不合格/.test(s)) return `<span class="bdg bg-r">${esc(s)}</span>`;
+  if (/選考|面接|審査|応募|申請中/.test(s)) return `<span class="bdg bg-y">${esc(s)}</span>`;
+  if (/在籍|研修|レッスン/.test(s)) return `<span class="bdg bg-b">${esc(s)}</span>`;
   return `<span class="bdg bg-gr">${esc(s)}</span>`;
 }
 
@@ -586,7 +598,7 @@ function clearSearch() {
 // CSV DOWNLOAD
 // ============================================================
 function downloadCSV() {
-  if (!filtered.length) { toast('笞・・蜃ｺ蜉帙☆繧九ョ繝ｼ繧ｿ縺後≠繧翫∪縺帙ｓ'); return; }
+  if (!filtered.length) { toast('⚠️ 出力するデータがありません'); return; }
   const showCols = [];
   [COL.id, COL.name, COL.nation, COL.gender, COL.addr, COL.status].forEach(c => {
     if (c && !showCols.includes(c)) showCols.push(c);
@@ -599,9 +611,9 @@ function downloadCSV() {
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
   const url  = URL.createObjectURL(blob);
   const a    = document.createElement('a');
-  a.href = url; a.download = `逕溷ｾ呈､懃ｴ｢邨先棡_${new Date().toLocaleDateString('ja')}.csv`;
+  a.href = url; a.download = `生徒検索結果_${new Date().toLocaleDateString('ja')}.csv`;
   a.click(); URL.revokeObjectURL(url);
-  toast(`笨・${filtered.length}莉ｶ繧辰SV蜃ｺ蜉帙＠縺ｾ縺励◆`);
+  toast(`✅ ${filtered.length}件をCSV出力しました`);
 }
 
 // ============================================================
@@ -618,25 +630,27 @@ function showDetail(idx) {
   const row = currentRows[idx];
   if (!row) return;
 
-  // 繧ｿ繧､繝医Ν = 蜷榊燕蛻励′縺ゅｌ縺ｰ菴ｿ縺・  const titleVal = COL.name ? (row[COL.name] || '逕溷ｾ定ｩｳ邏ｰ') : '逕溷ｾ定ｩｳ邏ｰ';
+  // タイトル = 名前列があれば使う
+  const titleVal = COL.name ? (row[COL.name] || '生徒詳細') : '生徒詳細';
   document.getElementById('modalTitle').textContent = titleVal;
 
-  // 蜈ｨ繝倥ャ繝繝ｼ繧偵Ν繝ｼ繝励＠縺ｦ陦ｨ遉ｺ・・rowIdx 縺ｯ髯､縺擾ｼ・  const keys = allHeaders.length > 0
+  // 全ヘッダーをループして表示（_rowIdx は除く）
+  const keys = allHeaders.length > 0
     ? allHeaders
     : Object.keys(row).filter(k => k !== '_rowIdx');
 
   const html = keys.map(k => {
     if (!k || k === '_rowIdx') return '';
     const val = row[k] || '';
-    if (val === '') return '';  // 遨ｺ鬆・岼縺ｯ髱櫁｡ｨ遉ｺ
+    if (val === '') return '';  // 空項目は非表示
     let valHtml;
     if (isURL(val)) {
-      valHtml = `<a href="${esc(val)}" target="_blank" rel="noopener">迫 ${esc(val)}</a>`;
+      valHtml = `<a href="${esc(val)}" target="_blank" rel="noopener">🔗 ${esc(val)}</a>`;
     } else if (k === COL.status && val) {
       valHtml = statusBadge(val);
     } else if (k === COL.gender) {
-      valHtml = val === '逕ｷ' ? '<span class="bdg bg-b">逕ｷ</span>' :
-                val === '螂ｳ' ? '<span class="bdg bg-r" style="background:#fce7f3;color:#be185d">螂ｳ</span>' :
+      valHtml = val === '男' ? '<span class="bdg bg-b">男</span>' :
+                val === '女' ? '<span class="bdg bg-r" style="background:#fce7f3;color:#be185d">女</span>' :
                 esc(val);
     } else {
       valHtml = esc(val);
@@ -644,7 +658,7 @@ function showDetail(idx) {
     return `<div class="modal-row"><div class="modal-label">${esc(k)}</div><div class="modal-val">${valHtml}</div></div>`;
   }).join('');
 
-  document.getElementById('modalBody').innerHTML = html || '<p style="color:#94a3b8;font-size:.85rem">陦ｨ遉ｺ縺ｧ縺阪ｋ諠・ｱ縺後≠繧翫∪縺帙ｓ</p>';
+  document.getElementById('modalBody').innerHTML = html || '<p style="color:#94a3b8;font-size:.85rem">表示できる情報がありません</p>';
   document.getElementById('modal').classList.add('open');
 }
 
@@ -665,5 +679,3 @@ function toast(msg) {
 </script>
 </body>
 </html>
-
-
