@@ -1,0 +1,669 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>逕溷ｾ呈ュ蝣ｱ讀懃ｴ｢</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+<style>
+:root{
+  --bg:#f1f5f9;
+  --primary:#2563eb;
+  --primary-h:#1d4ed8;
+  --card:#fff;
+  --border:#e2e8f0;
+  --text:#1e293b;
+  --sub:#64748b;
+  --green:#15803d;--green-bg:#dcfce7;
+  --red:#dc2626;  --red-bg:#fee2e2;
+  --yellow:#b45309;--yellow-bg:#fef3c7;
+  --blue-bg:#dbeafe;
+  --radius:12px;
+  --shadow:0 1px 6px rgba(0,0,0,.08);
+  --shadow-lg:0 8px 28px rgba(0,0,0,.13);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI','Hiragino Sans','Meiryo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* 笏笏 HEADER 笏笏 */
+.header{background:var(--primary);padding:14px 20px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.h-logo{font-size:1.05rem;font-weight:700;color:#fff;white-space:nowrap}
+.h-logo span{color:#93c5fd}
+.h-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.h-btn{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:7px 14px;font-size:.83rem;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;transition:background .15s}
+.h-btn:hover{background:rgba(255,255,255,.25)}
+.h-btn.dl{background:#fff;color:var(--primary);border-color:#fff}
+.h-btn.dl:hover{background:#eff6ff}
+#fileInput{display:none}
+
+/* 笏笏 WRAP 笏笏 */
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px}
+
+/* 笏笏 UPLOAD CARD 笏笏 */
+#uploadCard{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:var(--card);border-radius:20px;border:2px dashed var(--border);
+  padding:60px 20px;text-align:center;gap:14px;margin-top:20px;
+  transition:border-color .2s;cursor:pointer;
+}
+#uploadCard:hover{border-color:var(--primary)}
+#uploadCard .uc-icon{font-size:3.5rem}
+#uploadCard .uc-title{font-size:1.2rem;font-weight:700;color:var(--text)}
+#uploadCard .uc-sub{font-size:.87rem;color:var(--sub);line-height:1.7}
+.uc-btn{background:var(--primary);color:#fff;border:none;border-radius:10px;padding:11px 28px;font-size:.93rem;font-weight:600;cursor:pointer;font-family:inherit;box-shadow:0 4px 14px rgba(37,99,235,.3)}
+.uc-btn:hover{background:var(--primary-h)}
+.uc-note{font-size:.75rem;color:var(--sub)}
+.lib-err{background:#fee2e2;border:1.5px solid #fca5a5;border-radius:10px;padding:10px 16px;font-size:.81rem;color:#991b1b;line-height:1.6;max-width:480px;display:none}
+
+/* 笏笏 MAIN APP 笏笏 */
+#app{display:none}
+
+/* 笏笏 INFO BAR 笏笏 */
+.info-bar{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.info-chip{background:var(--card);border:1.5px solid var(--border);border-radius:8px;padding:5px 13px;font-size:.8rem;color:var(--sub);display:flex;align-items:center;gap:5px}
+.info-chip b{color:var(--text)}
+.chip-colored{background:var(--yellow-bg);border-color:#fcd34d;color:var(--yellow)}
+.chip-clean{background:var(--green-bg);border-color:#86efac;color:var(--green)}
+
+/* 笏笏 SEARCH BOX 笏笏 */
+.search-card{background:var(--card);border-radius:var(--radius);border:1.5px solid var(--border);box-shadow:var(--shadow);padding:18px 20px;margin-bottom:14px}
+.search-title{font-size:.78rem;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px}
+.search-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.s-group{display:flex;flex-direction:column;gap:5px;flex:1;min-width:160px}
+.s-label{font-size:.75rem;font-weight:600;color:var(--sub)}
+.s-input,.s-select{
+  border:1.5px solid var(--border);border-radius:8px;
+  padding:8px 12px;font-size:.88rem;font-family:inherit;
+  color:var(--text);background:#fff;outline:none;width:100%;
+  transition:border .15s;
+}
+.s-input:focus,.s-select:focus{border-color:var(--primary)}
+.s-btn{background:var(--primary);color:#fff;border:none;border-radius:8px;padding:8px 18px;font-size:.85rem;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;align-self:flex-end}
+.s-btn:hover{background:var(--primary-h)}
+.clr-btn{background:#f1f5f9;color:var(--sub);border:1.5px solid var(--border);border-radius:8px;padding:8px 14px;font-size:.83rem;cursor:pointer;font-family:inherit;white-space:nowrap;align-self:flex-end}
+.clr-btn:hover{background:var(--red-bg);border-color:#fca5a5;color:var(--red)}
+
+/* 笏笏 RESULT BAR 笏笏 */
+.result-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px}
+.result-count{font-size:.9rem;font-weight:600;color:var(--text)}
+.result-count span{color:var(--primary);font-size:1.2rem}
+.sort-row{display:flex;align-items:center;gap:6px}
+.sort-label{font-size:.77rem;color:var(--sub)}
+.sort-sel{border:1.5px solid var(--border);border-radius:7px;padding:5px 10px;font-size:.8rem;font-family:inherit;color:var(--text);background:#fff;outline:none;cursor:pointer}
+
+/* 笏笏 TABLE 笏笏 */
+.tbl-wrap{background:var(--card);border-radius:var(--radius);border:1.5px solid var(--border);box-shadow:var(--shadow);overflow:auto;margin-bottom:20px}
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+thead th{
+  background:#f8fafc;padding:10px 14px;
+  text-align:left;font-size:.72rem;font-weight:700;
+  color:var(--sub);text-transform:uppercase;letter-spacing:.05em;
+  border-bottom:1.5px solid var(--border);white-space:nowrap;
+  cursor:pointer;user-select:none;position:sticky;top:0;z-index:1;
+}
+thead th:hover{color:var(--primary)}
+thead th.asc::after{content:" 竊・;color:var(--primary)}
+thead th.desc::after{content:" 竊・;color:var(--primary)}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s;cursor:pointer}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:#eff6ff}
+td{padding:10px 14px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 笏笏 MODAL 笏笏 */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9000;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.open{display:flex}
+.modal-box{background:#fff;border-radius:18px;width:100%;max-width:560px;max-height:85vh;overflow:auto;box-shadow:0 24px 64px rgba(0,0,0,.3);display:flex;flex-direction:column}
+.modal-head{padding:18px 20px 14px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;gap:10px;position:sticky;top:0;background:#fff;z-index:1}
+.modal-head h2{font-size:1rem;font-weight:700;flex:1;margin:0}
+.modal-close{background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--sub);line-height:1;padding:2px 6px;border-radius:6px}
+.modal-close:hover{background:#f1f5f9}
+.modal-body{padding:16px 20px 20px;display:flex;flex-direction:column;gap:4px}
+.modal-row{display:flex;border-bottom:1px solid #f1f5f9;padding:9px 0;gap:12px;font-size:.85rem}
+.modal-row:last-child{border-bottom:none}
+.modal-label{min-width:130px;max-width:130px;color:var(--sub);font-size:.76rem;font-weight:600;padding-top:1px}
+.modal-val{flex:1;color:var(--text);word-break:break-all;line-height:1.5}
+.modal-val a{color:var(--primary);text-decoration:none;font-weight:600}
+.modal-val a:hover{text-decoration:underline}
+td.hl mark{background:#fef08a;border-radius:3px;padding:0 2px;font-style:normal;color:inherit}
+
+/* 笏笏 BADGES 笏笏 */
+.bdg{display:inline-block;font-size:.71rem;font-weight:600;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.bg-g{background:var(--green-bg);color:var(--green)}
+.bg-r{background:var(--red-bg);color:var(--red)}
+.bg-y{background:var(--yellow-bg);color:var(--yellow)}
+.bg-b{background:var(--blue-bg);color:#1d4ed8}
+.bg-gr{background:#f1f5f9;color:var(--sub)}
+
+/* 笏笏 EMPTY 笏笏 */
+.empty{text-align:center;padding:50px 20px;color:var(--sub)}
+.empty .ei{font-size:2.2rem;margin-bottom:8px}
+.empty p{font-size:.87rem;line-height:1.8}
+
+/* 笏笏 TOAST 笏笏 */
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;border-radius:10px;padding:10px 20px;font-size:.84rem;box-shadow:var(--shadow-lg);z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+
+/* 笏笏 MOBILE 笏笏 */
+@media(max-width:640px){
+  .search-row{flex-direction:column}
+  .s-group{min-width:100%}
+  .s-btn,.clr-btn{width:100%}
+  .h-logo span{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="h-logo">逕溷ｾ呈ュ蝣ｱ<span>讀懃ｴ｢繧ｷ繧ｹ繝・Β</span></div>
+  <div class="h-right">
+    <button class="h-btn dl" id="dlBtn" onclick="downloadCSV()" style="display:none">筮・CSV蜃ｺ蜉・/button>
+    <button class="h-btn" onclick="document.getElementById('fileInput').click()">唐 Excel繧定ｪｭ縺ｿ霎ｼ繧</button>
+    <input type="file" id="fileInput" accept=".xlsx,.xls"/>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- UPLOAD CARD -->
+  <div id="uploadCard" onclick="document.getElementById('fileInput').click()">
+    <div class="uc-icon">投</div>
+    <div class="uc-title">Excel繝輔ぃ繧､繝ｫ繧定ｪｭ縺ｿ霎ｼ繧</div>
+    <div class="uc-sub">
+      縲瑚レ譎ｯ濶ｲ縺ｪ縺励阪・陦後□縺代ｒ閾ｪ蜍墓歓蜃ｺ縺励※<br>
+      蝗ｽ邀阪・諤ｧ蛻･繝ｻ菴乗園縺ｧ鬮倬滓､懃ｴ｢縺ｧ縺阪∪縺・    </div>
+    <div class="lib-err" id="libErr">
+      笞・・<strong>xlsx.full.min.js 縺瑚ｦ九▽縺九ｊ縺ｾ縺帙ｓ縲・/strong><br>
+      縺薙・HTML縺ｨ蜷後§繝輔か繝ｫ繝縺ｫ <code>xlsx.full.min.js</code> 繧堤ｽｮ縺・※縺上□縺輔＞縲・    </div>
+    <button class="uc-btn" onclick="event.stopPropagation();document.getElementById('fileInput').click()">
+      唐 繝輔ぃ繧､繝ｫ繧帝∈謚・    </button>
+    <div class="uc-note">蟇ｾ蠢懷ｽ｢蠑擾ｼ・xlsx縲窶ｻ繝・・繧ｿ縺ｯ繝悶Λ繧ｦ繧ｶ蜀・・縺ｿ縺ｧ蜃ｦ逅・＆繧後∪縺・/div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app">
+
+    <!-- INFO BAR -->
+    <div class="info-bar">
+      <div class="info-chip"><span>塘</span> 邱剰｡梧焚 <b id="totalRows">0</b> 莉ｶ</div>
+      <div class="info-chip chip-colored"><span>耳</span> 濶ｲ莉倥″髯､螟・<b id="coloredRows">0</b> 莉ｶ</div>
+      <div class="info-chip chip-clean"><span>笨・/span> 蟇ｾ雎｡繝・・繧ｿ <b id="cleanRows">0</b> 莉ｶ</div>
+      <div class="info-chip" style="margin-left:auto;cursor:pointer" onclick="document.getElementById('fileInput').click()">売 繝輔ぃ繧､繝ｫ螟画峩</div>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="search-card">
+      <div class="search-title">剥 邨槭ｊ霎ｼ縺ｿ讀懃ｴ｢</div>
+      <div class="search-row">
+        <div class="s-group">
+          <label class="s-label">蝗ｽ邀・/label>
+          <select class="s-select" id="sNation" onchange="filter()">
+            <option value="">縺吶∋縺ｦ</option>
+          </select>
+        </div>
+        <div class="s-group">
+          <label class="s-label">諤ｧ蛻･</label>
+          <select class="s-select" id="sGender" onchange="filter()">
+            <option value="">縺吶∋縺ｦ</option>
+            <option value="逕ｷ">逕ｷ</option>
+            <option value="螂ｳ">螂ｳ</option>
+          </select>
+        </div>
+        <div class="s-group">
+          <label class="s-label">菴乗園・磯Κ蛻・ｸ閾ｴ・・/label>
+          <input class="s-input" id="sAddr" type="text" placeholder="萓具ｼ壽擲莠ｬ縲∝､ｧ髦ｪ..." oninput="filter()"/>
+        </div>
+        <div class="s-group">
+          <label class="s-label">蜷榊燕・磯Κ蛻・ｸ閾ｴ・・/label>
+          <input class="s-input" id="sName" type="text" placeholder="蜷榊燕繝ｻ繝輔Μ繧ｬ繝・.." oninput="filter()"/>
+        </div>
+        <button class="clr-btn" onclick="clearSearch()">笨・繝ｪ繧ｻ繝・ヨ</button>
+      </div>
+    </div>
+
+    <!-- RESULT BAR -->
+    <div class="result-bar">
+      <div class="result-count">隧ｲ蠖難ｼ・span id="hitCount">0</span> 莉ｶ</div>
+      <div class="sort-row">
+        <span class="sort-label">荳ｦ縺ｳ譖ｿ縺茨ｼ・/span>
+        <select class="sort-sel" id="sortSel" onchange="applySort()">
+          <option value="">繝・ヵ繧ｩ繝ｫ繝・/option>
+          <option value="nation">蝗ｽ邀・/option>
+          <option value="gender">諤ｧ蛻･</option>
+          <option value="addr">菴乗園</option>
+          <option value="name">蜷榊燕</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="tbl-wrap" id="tblWrap"></div>
+
+  </div><!-- /app -->
+</div><!-- /wrap -->
+
+<div class="toast" id="toast"></div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="modalTitle">逕溷ｾ定ｩｳ邏ｰ</h2>
+      <button class="modal-close" onclick="closeModal()">笨・/button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// LIB CHECK
+// ============================================================
+window.addEventListener('load', () => {
+  if (typeof XLSX === 'undefined') {
+    document.getElementById('libErr').style.display = 'block';
+  }
+});
+
+// ============================================================
+// STATE
+// ============================================================
+let allData     = [];   // 蜈ｨ陦鯉ｼ郁牡縺ｪ縺励・縺ｿ・・let filtered    = [];   // 繝輔ぅ繝ｫ繧ｿ蠕・let sortCol     = null;
+let sortDir     = 'asc';
+let currentRows = [];   // 迴ｾ蝨ｨ繝・・繝悶Ν縺ｫ陦ｨ遉ｺ荳ｭ縺ｮ陦鯉ｼ医Δ繝ｼ繝繝ｫ逕ｨ・・let allHeaders  = [];   // Excel縺ｮ蜈ｨ繝倥ャ繝繝ｼ
+
+// Column auto-detection mappings
+let COL = { name: null, nation: null, gender: null, addr: null, status: null, id: null };
+
+// ============================================================
+// COLUMN DETECTION
+// ============================================================
+function detectCols(headers) {
+  const map = {
+    name:   [/繝輔Μ繧ｬ繝・, /豌丞錐/, /蜷榊燕/, /縺ｵ繧翫′縺ｪ/],
+    nation: [/蝗ｽ邀・],
+    gender: [/諤ｧ蛻･/],
+    addr:   [/菴乗園/, /驛ｽ驕灘ｺ懃恁/],
+    status: [/繧ｹ繝・・繧ｿ繧ｹ/, /騾ｲ謐・],
+    id:     [/逋ｻ骭ｲ逡ｪ蜿ｷ/, /逡ｪ蜿ｷ/, /No/i],
+  };
+  headers.forEach(h => {
+    Object.keys(map).forEach(key => {
+      if (!COL[key] && map[key].some(re => re.test(h))) COL[key] = h;
+    });
+  });
+}
+
+// ============================================================
+// COLOR DETECTION
+// ============================================================
+function cellIsColored(cell) {
+  if (!cell || !cell.s || !cell.s.fill) return false;
+  const fill = cell.s.fill;
+  const pt = fill.patternType;
+  if (!pt || pt === 'none') return false;
+  // Has a fill pattern
+  const fg = fill.fgColor;
+  if (!fg) return false;
+  // RGB check
+  if (fg.rgb) {
+    const rgb = fg.rgb.toUpperCase().replace(/^FF/, ''); // strip alpha
+    if (rgb === 'FFFFFF' || rgb === '000000') return false; // white or black = treat as no-color
+    return true;
+  }
+  // Theme color (0=white bg, 1=dark bg in default theme 窶・skip, treat others as colored)
+  if (fg.theme !== undefined) {
+    if (fg.theme === 0) return false; // Background1 = white
+    return true;
+  }
+  return false;
+}
+
+function rowIsColored(ws, rowIdx, maxCol) {
+  for (let c = 0; c <= Math.min(maxCol, 20); c++) {
+    const addr = XLSX.utils.encode_cell({ r: rowIdx, c });
+    const cell = ws[addr];
+    if (cellIsColored(cell)) return true;
+  }
+  return false;
+}
+
+// ============================================================
+// FILE LOAD
+// ============================================================
+document.getElementById('fileInput').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  if (typeof XLSX === 'undefined') {
+    toast('笶・xlsx.full.min.js 繧貞酔繝輔か繝ｫ繝縺ｫ鄂ｮ縺・※縺上□縺輔＞');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const book = XLSX.read(ev.target.result, {
+        type: 'binary',
+        cellStyles: true,   // 竊・濶ｲ諠・ｱ繧定ｪｭ繧
+        cellDates: true,
+        raw: false
+      });
+
+      // 譛蛻昴・譛牙柑繧ｷ繝ｼ繝医ｒ菴ｿ縺・ｼ育函蠕呈ュ蝣ｱ繧貞━蜈茨ｼ・      let sheetName = book.SheetNames[0];
+      if (book.SheetNames.includes('逕溷ｾ呈ュ蝣ｱ')) sheetName = '逕溷ｾ呈ュ蝣ｱ';
+      const ws = book.Sheets[sheetName];
+
+      // Range蜿門ｾ・      const range = XLSX.utils.decode_range(ws['!ref'] || 'A1');
+      const maxRow = range.e.r;
+      const maxCol = range.e.c;
+
+      // 繝倥ャ繝繝ｼ陦鯉ｼ・ow 0・・      const headers = [];
+      for (let c = 0; c <= maxCol; c++) {
+        const cell = ws[XLSX.utils.encode_cell({ r: 0, c })];
+        headers.push(cell ? String(cell.v || '') : '');
+      }
+      allHeaders = headers.filter(Boolean);
+      detectCols(headers);
+
+      // 繝・・繧ｿ陦後ｒ隱ｭ繧
+      let totalCount   = 0;
+      let coloredCount = 0;
+      const clean = [];
+
+      for (let r = 1; r <= maxRow; r++) {
+        // 遨ｺ陦後せ繧ｭ繝・・
+        const firstCell = ws[XLSX.utils.encode_cell({ r, c: 0 })];
+        if (!firstCell || firstCell.v === '' || firstCell.v === undefined) {
+          // 螳悟・遨ｺ陦後・繧ｹ繧ｭ繝・・・医き繧ｦ繝ｳ繝医＠縺ｪ縺・ｼ・          let hasAny = false;
+          for (let c = 0; c <= Math.min(maxCol, 10); c++) {
+            const cc = ws[XLSX.utils.encode_cell({ r, c })];
+            if (cc && cc.v !== '' && cc.v !== undefined) { hasAny = true; break; }
+          }
+          if (!hasAny) continue;
+        }
+
+        totalCount++;
+        if (rowIsColored(ws, r, maxCol)) {
+          coloredCount++;
+          continue; // 濶ｲ莉倥″陦後・髯､螟・        }
+
+        // row繧偵が繝悶ず繧ｧ繧ｯ繝亥喧
+        const obj = { _rowIdx: r };
+        for (let c = 0; c <= maxCol; c++) {
+          const cell = ws[XLSX.utils.encode_cell({ r, c })];
+          obj[headers[c]] = cell ? String(cell.v || '') : '';
+        }
+        clean.push(obj);
+      }
+
+      allData = clean;
+
+      // UI譖ｴ譁ｰ
+      document.getElementById('totalRows').textContent   = totalCount;
+      document.getElementById('coloredRows').textContent = coloredCount;
+      document.getElementById('cleanRows').textContent   = clean.length;
+
+      buildNationalitySelect();
+      clearSearch();
+
+      document.getElementById('uploadCard').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+      document.getElementById('dlBtn').style.display = 'flex';
+
+      toast(`笨・隱ｭ縺ｿ霎ｼ縺ｿ螳御ｺ・ｼ・{clean.length}莉ｶ・郁牡縺ｪ縺暦ｼ・ 蜈ｨ${totalCount}莉ｶ`);
+    } catch(err) {
+      toast('笶・繧ｨ繝ｩ繝ｼ・・ + err.message);
+      console.error(err);
+    }
+  };
+  reader.readAsBinaryString(f);
+  e.target.value = '';
+});
+
+// ============================================================
+// NATIONALITY SELECT
+// ============================================================
+function buildNationalitySelect() {
+  const sel = document.getElementById('sNation');
+  sel.innerHTML = '<option value="">縺吶∋縺ｦ</option>';
+  if (!COL.nation) return;
+  const nations = [...new Set(allData.map(r => r[COL.nation] || '').filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ja'));
+  nations.forEach(n => {
+    const o = document.createElement('option');
+    o.value = n; o.textContent = n;
+    sel.appendChild(o);
+  });
+}
+
+// ============================================================
+// FILTER
+// ============================================================
+function filter() {
+  const nation = document.getElementById('sNation').value;
+  const gender = document.getElementById('sGender').value;
+  const addr   = document.getElementById('sAddr').value.trim().toLowerCase();
+  const name   = document.getElementById('sName').value.trim().toLowerCase();
+
+  filtered = allData.filter(r => {
+    if (nation && (r[COL.nation] || '') !== nation) return false;
+    if (gender && (r[COL.gender] || '') !== gender) return false;
+    if (addr   && !(r[COL.addr]   || '').toLowerCase().includes(addr))  return false;
+    if (name   && !(r[COL.name]   || '').toLowerCase().includes(name))  return false;
+    return true;
+  });
+
+  applySort();
+}
+
+// ============================================================
+// SORT
+// ============================================================
+function applySort() {
+  const sel = document.getElementById('sortSel').value;
+  const colMap = { nation: COL.nation, gender: COL.gender, addr: COL.addr, name: COL.name };
+  const col = colMap[sel];
+
+  let sorted = [...filtered];
+  if (col) {
+    sorted.sort((a,b) => (a[col]||'').localeCompare(b[col]||'', 'ja'));
+  }
+
+  renderTable(sorted);
+}
+
+function sortByCol(col) {
+  if (sortCol === col) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+  else { sortCol = col; sortDir = 'asc'; }
+
+  const sorted = [...filtered].sort((a,b) => {
+    const av = a[col] || '', bv = b[col] || '';
+    return sortDir === 'asc' ? av.localeCompare(bv,'ja') : bv.localeCompare(av,'ja');
+  });
+  renderTable(sorted);
+}
+
+// ============================================================
+// RENDER TABLE
+// ============================================================
+function renderTable(rows) {
+  document.getElementById('hitCount').textContent = rows.length;
+  const wrap = document.getElementById('tblWrap');
+
+  if (!rows.length) {
+    wrap.innerHTML = '<div class="empty"><div class="ei">剥</div><p>隧ｲ蠖薙☆繧九ョ繝ｼ繧ｿ縺瑚ｦ九▽縺九ｊ縺ｾ縺帙ｓ縺ｧ縺励◆縲・br>譚｡莉ｶ繧貞､峨∴縺ｦ縺ｿ縺ｦ縺上□縺輔＞縲・/p></div>';
+    return;
+  }
+
+  const nameQ   = document.getElementById('sName').value.trim();
+  const addrQ   = document.getElementById('sAddr').value.trim();
+
+  // 陦ｨ遉ｺ蛻暦ｼ域､懷・貂医∩・九◎縺ｮ莉夜㍾隕∝・・・  const showCols = [];
+  [COL.id, COL.name, COL.nation, COL.gender, COL.addr, COL.status].forEach(c => {
+    if (c && !showCols.includes(c)) showCols.push(c);
+  });
+  // 讀懷・縺ｧ縺阪↑縺九▲縺溷ｴ蜷医・繝輔か繝ｼ繝ｫ繝舌ャ繧ｯ
+  if (!showCols.length) {
+    Object.keys(rows[0]).filter(k => k !== '_rowIdx').slice(0,6).forEach(c => showCols.push(c));
+  }
+
+  const colLabel = {
+    [COL.id]:     '逋ｻ骭ｲ逡ｪ蜿ｷ',
+    [COL.name]:   '蜷榊燕',
+    [COL.nation]: '蝗ｽ邀・,
+    [COL.gender]: '諤ｧ蛻･',
+    [COL.addr]:   '菴乗園',
+    [COL.status]: '繧ｹ繝・・繧ｿ繧ｹ',
+  };
+
+  const thead = `<thead><tr>${showCols.map(c => {
+    let cls = '';
+    if (sortCol === c) cls = sortDir === 'asc' ? 'asc' : 'desc';
+    return `<th class="${cls}" onclick="sortByCol('${esc(c)}')">${esc(colLabel[c]||c)}</th>`;
+  }).join('')}</tr></thead>`;
+
+  currentRows = rows;
+
+  const tbody = `<tbody>${rows.map((r, i) => {
+    const cells = showCols.map(c => {
+      let val = r[c] || '';
+      let html = '';
+
+      if (c === COL.status) {
+        html = val ? statusBadge(val) : '<span style="color:#cbd5e1">窶・/span>';
+      } else if (c === COL.gender) {
+        html = val === '逕ｷ' ? '<span class="bdg bg-b">逕ｷ</span>' :
+               val === '螂ｳ' ? '<span class="bdg bg-r" style="background:#fce7f3;color:#be185d">螂ｳ</span>' :
+               val ? esc(val) : '<span style="color:#cbd5e1">窶・/span>';
+      } else if (isURL(val)) {
+        html = `<a href="${esc(val)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:var(--primary);font-weight:600">迫 髢九￥</a>`;
+      } else if (c === COL.name && nameQ) {
+        html = highlight(val, nameQ);
+      } else if (c === COL.addr && addrQ) {
+        html = highlight(val, addrQ);
+      } else {
+        html = val ? esc(val) : '<span style="color:#cbd5e1">窶・/span>';
+      }
+      return `<td class="hl" title="${esc(val)}">${html}</td>`;
+    }).join('');
+    return `<tr onclick="showDetail(${i})">${cells}</tr>`;
+  }).join('')}</tbody>`;
+
+  wrap.innerHTML = `<table>${thead}${tbody}</table>`;
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function highlight(text, query) {
+  if (!query || !text) return esc(text);
+  const re = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
+  return esc(text).replace(re, '<mark>$1</mark>');
+}
+
+function statusBadge(v) {
+  const s = String(v);
+  if (/蜀・ｮ嘶蟆ｱ蜉ｴ|謗｡逕ｨ|蜷域ｼ/.test(s)) return `<span class="bdg bg-g">${esc(s)}</span>`;
+  if (/霎樣|繝舌ャ繧ｯ繝ｬ|騾莨嘶荳崎ｨｱ蜿ｯ|荳榊粋譬ｼ/.test(s)) return `<span class="bdg bg-r">${esc(s)}</span>`;
+  if (/驕ｸ閠ポ髱｢謗･|蟇ｩ譟ｻ|蠢懷供|逕ｳ隲倶ｸｭ/.test(s)) return `<span class="bdg bg-y">${esc(s)}</span>`;
+  if (/蝨ｨ邀鋼遐比ｿｮ|繝ｬ繝・せ繝ｳ/.test(s)) return `<span class="bdg bg-b">${esc(s)}</span>`;
+  return `<span class="bdg bg-gr">${esc(s)}</span>`;
+}
+
+function clearSearch() {
+  document.getElementById('sNation').value = '';
+  document.getElementById('sGender').value = '';
+  document.getElementById('sAddr').value   = '';
+  document.getElementById('sName').value   = '';
+  document.getElementById('sortSel').value = '';
+  sortCol = null; sortDir = 'asc';
+  filtered = [...allData];
+  renderTable(filtered);
+}
+
+// ============================================================
+// CSV DOWNLOAD
+// ============================================================
+function downloadCSV() {
+  if (!filtered.length) { toast('笞・・蜃ｺ蜉帙☆繧九ョ繝ｼ繧ｿ縺後≠繧翫∪縺帙ｓ'); return; }
+  const showCols = [];
+  [COL.id, COL.name, COL.nation, COL.gender, COL.addr, COL.status].forEach(c => {
+    if (c && !showCols.includes(c)) showCols.push(c);
+  });
+  const header = showCols.join(',');
+  const rows = filtered.map(r =>
+    showCols.map(c => `"${String(r[c]||'').replace(/"/g,'""')}"`).join(',')
+  );
+  const csv = '\uFEFF' + [header, ...rows].join('\r\n'); // BOM for Excel
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = `逕溷ｾ呈､懃ｴ｢邨先棡_${new Date().toLocaleDateString('ja')}.csv`;
+  a.click(); URL.revokeObjectURL(url);
+  toast(`笨・${filtered.length}莉ｶ繧辰SV蜃ｺ蜉帙＠縺ｾ縺励◆`);
+}
+
+// ============================================================
+// URL DETECTION
+// ============================================================
+function isURL(val) {
+  return /^https?:\/\//i.test(String(val).trim());
+}
+
+// ============================================================
+// DETAIL MODAL
+// ============================================================
+function showDetail(idx) {
+  const row = currentRows[idx];
+  if (!row) return;
+
+  // 繧ｿ繧､繝医Ν = 蜷榊燕蛻励′縺ゅｌ縺ｰ菴ｿ縺・  const titleVal = COL.name ? (row[COL.name] || '逕溷ｾ定ｩｳ邏ｰ') : '逕溷ｾ定ｩｳ邏ｰ';
+  document.getElementById('modalTitle').textContent = titleVal;
+
+  // 蜈ｨ繝倥ャ繝繝ｼ繧偵Ν繝ｼ繝励＠縺ｦ陦ｨ遉ｺ・・rowIdx 縺ｯ髯､縺擾ｼ・  const keys = allHeaders.length > 0
+    ? allHeaders
+    : Object.keys(row).filter(k => k !== '_rowIdx');
+
+  const html = keys.map(k => {
+    if (!k || k === '_rowIdx') return '';
+    const val = row[k] || '';
+    if (val === '') return '';  // 遨ｺ鬆・岼縺ｯ髱櫁｡ｨ遉ｺ
+    let valHtml;
+    if (isURL(val)) {
+      valHtml = `<a href="${esc(val)}" target="_blank" rel="noopener">迫 ${esc(val)}</a>`;
+    } else if (k === COL.status && val) {
+      valHtml = statusBadge(val);
+    } else if (k === COL.gender) {
+      valHtml = val === '逕ｷ' ? '<span class="bdg bg-b">逕ｷ</span>' :
+                val === '螂ｳ' ? '<span class="bdg bg-r" style="background:#fce7f3;color:#be185d">螂ｳ</span>' :
+                esc(val);
+    } else {
+      valHtml = esc(val);
+    }
+    return `<div class="modal-row"><div class="modal-label">${esc(k)}</div><div class="modal-val">${valHtml}</div></div>`;
+  }).join('');
+
+  document.getElementById('modalBody').innerHTML = html || '<p style="color:#94a3b8;font-size:.85rem">陦ｨ遉ｺ縺ｧ縺阪ｋ諠・ｱ縺後≠繧翫∪縺帙ｓ</p>';
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+// ============================================================
+// TOAST
+// ============================================================
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+</script>
+</body>
+</html>
+
+
